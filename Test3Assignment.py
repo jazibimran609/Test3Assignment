@@ -16,22 +16,27 @@ type=str,
 required=True,
 help="an IP Address to be listed")
 
-parser.add_argument('-eth0',
-type=str,
-nargs='+',
-help="Interface Description for Ethernet0")
+parser.add_argument('-interface',
+action='store_true',
+help="to set interface description")
 
-parser.add_argument('-eth1',
-type=str,
-nargs='+',
-help="Interface Description for Ethernet1")
+parser.add_argument('-dhcp',
+action='store_true',
+help="to set dhcp server configuration")
+
+parser.add_argument('-dns',
+action='store_true',
+help="to set dns server configuration")
+
+parser.add_argument('-nat',
+action='store_true',
+help="to set nat configuration")
+
 
 MyArgs = parser.parse_args()
 
 username = MyArgs.username
 ip = MyArgs.IpAddress
-ethernet0 = " ".join(MyArgs.eth0)
-ethernet1 = " ".join(MyArgs.eth1)
 
 vyos_router = {
 "device_type": "vyos",
@@ -45,14 +50,26 @@ connection = ConnectHandler(**vyos_router)
 # config = connection.send_command("show interface")
 # print(config)
 
-IFconfig_commands = [
-    f'set interfaces ethernet eth0 description "{ethernet0}"',
-    f'set interfaces ethernet eth1 description "{ethernet1}"',
-]
+# Set ethernet interface descriptions
+if MyArgs.interface:
+    print("Setting interface descriptions...")
+    intconfig = []
+    eth0 = input("Enter description for eth0: ")
+    eth1 = input("Enter description for eth1: ")
 
-InterfaceConfig = connection.send_config_set(IFconfig_commands, exit_config_mode=False)
+    if eth0:
+        intconfig.append(f'set interfaces ethernet eth0 description "{eth0}"')  
+    if eth1:
+        intconfig.append(f'set interfaces ethernet eth1 description "{eth1}"')
+    if intconfig:
+        connection.send_config_set(intconfig, exit_config_mode=False)
+        connection.commit()
+        connection.send_command("save")
+        connection.exit_config_mode()
+        config = connection.send_command("show interface")
+        print(config)
 
-connection.commit()
 
-config = connection.send_command("run show interface")
-print(config)
+
+
+connection.disconnect()
