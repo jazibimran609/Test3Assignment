@@ -1,4 +1,5 @@
 import argparse
+import getpass
 from netmiko import ConnectHandler
 
 parser=argparse.ArgumentParser(
@@ -24,6 +25,10 @@ vyos_router = {
 "device_type": "vyos",
 "host": ip,
 "username": username,
-"password": "vyos",
+"password": getpass.getpass("Enter password: "),
 "port": 22,
 }
+
+connection = ConnectHandler(**vyos_router)
+config = connection.send_command("show interface")
+print(config)
