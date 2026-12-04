@@ -39,7 +39,7 @@ help="to set dns server configuration")
 
 parser.add_argument('-nat',
 action='store_true',
-help="to set nat configuration")
+help="Enable NAT rule 100. NAT rule 100 is disabled if omitted.")
 
 
 MyArgs = parser.parse_args()
@@ -115,6 +115,25 @@ if MyArgs.dns:
         ]
         connection.send_config_set(dnsconfig, exit_config_mode=False)
         apply_config()
+
+# Set NAT configuration
+
+if MyArgs.nat:
+    print("Enabling NAT configuration...")
+    natconfig = [
+        "set nat source rule 100 outbound-interface eth0",
+        "set nat source rule 100 source address 192.168.0.0/24",
+        "set nat source rule 100 translation address masquerade",
+        "delete nat source rule 100 disable"
+    ]
+    connection.send_config_set(natconfig, exit_config_mode=False)
+    apply_config()
+else:
+    natconfig1 = [
+        "set nat source rule 100 disable"
+    ]
+    connection.send_config_set(natconfig1, exit_config_mode=False)
+    apply_config()
 
 final_verification()
 connection.disconnect()
