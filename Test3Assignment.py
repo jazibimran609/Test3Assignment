@@ -6,6 +6,11 @@ def apply_config():
 def final_verification():
     config = connection.send_command("show config")
     print(config)
+    try:
+        with open ("config_backup.txt", "w") as file:
+            file.write(config)
+    except OSError:
+        print("Unable to wrrite to file")
 
 import argparse
 import getpass
