@@ -3,6 +3,10 @@ def apply_config():
     connection.send_command("save")
     connection.exit_config_mode()
 
+def final_verification():
+    config = connection.send_command("show config")
+    print(config)
+
 import argparse
 import getpass
 from netmiko import ConnectHandler
@@ -70,8 +74,8 @@ if MyArgs.interface:
     if intconfig:
         connection.send_config_set(intconfig, exit_config_mode=False)
         apply_config()
-        config = connection.send_command("show interface")
-        print(config)
+
+# Set DHCP server configuration
 
 if MyArgs.dhcp:
     print("Setting DHCP server configuration...")
@@ -93,10 +97,24 @@ if MyArgs.dhcp:
         ]
         connection.send_config_set(dhcpconfig, exit_config_mode=False)
         apply_config()
-        config = connection.send_command("show config")
-        print(config)
 
+# Set DNS server configuration
 
+if MyArgs.dns:
+    print("Setting DNS server configuration...")
+    cache_size = input("Enter cache size for DNS forwarding (recommended = 0): ")
+    listen_address = input("Enter listening address for DNS forwarding (e.g., 192.168.1.1): ")
+    allow_from = input("Enter allowed network for DNS forwarding (e.g., 192.168.1.0/24): ")
 
+    if cache_size and listen_address and allow_from:
+        dnsconfig = [
+            "delete service dns forwarding",
+            f'set service dns forwarding cache-size "{cache_size}"',
+            f'set service dns forwarding listen-address "{listen_address}"',
+            f'set service dns forwarding allow-from "{allow_from}"',
+        ]
+        connection.send_config_set(dnsconfig, exit_config_mode=False)
+        apply_config()
 
+final_verification()
 connection.disconnect()
