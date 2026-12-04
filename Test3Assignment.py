@@ -10,7 +10,7 @@ def final_verification():
         with open ("config_backup.txt", "w") as file:
             file.write(config)
     except OSError:
-        print("Unable to wrrite to file")
+        print("Unable to write to file")
 
 import argparse
 import getpass
